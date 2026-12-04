@@ -296,8 +296,8 @@ const DEFAULT_CONFIG = {
   end: '14:40',              // 세션 종료 (KST)
   days: 30,                  // 진행 일수 (시작 날짜부터 달력 기준)
   skipWeekends: true,        // 토·일에는 장을 쉼 (days가 2 이상일 때만 적용)
-  cycleSec: 120,             // 한 사이클 2분 (뉴스 30초 + 주가 확인/매매 90초)
-  readSec: 30,                // 뉴스 공개 후 30초 뒤 가격 반영
+  cycleSec: 120,             // 한 사이클 2분 (뉴스 분석 90초 + 주가 결과 확인 30초)
+  readSec: 90,                // 뉴스 공개 후 90초 뒤 가격 반영 (이 시간에도 매매 가능)
   startCash: 1000000,        // 시작 자금 100만원 (가상)
   feeRate: 0.001,            // 수수료 0.1% (교사 설정으로 켜고 끔)
 };
@@ -807,10 +807,11 @@ function runSelfTests() {
   if (oilTot) ok(oilUp / oilTot >= .5, `유가 상승 뉴스 사이클에서 S-Oil이 제주항공보다 나은 경향 ${oilUp}/${oilTot}`);
   console.log('[6] KST 시계/상태'); const st = (h, m, s) => getState(cfg, T(h, m, s));
   ok(st(8, 59, 0).status === 'before' && st(8, 59, 0).secondsToNext === 60, '08:59:00 → 세션 전, 시작까지 60초');
-  let s0 = st(9, 0, 0); ok(s0.status === 'open' && s0.phase === 'reading' && s0.cycle === 0 && s0.secondsToNext === 30, '09:00:00 → 0사이클 뉴스 공개, 가격 반영까지 30초');
+  let s0 = st(9, 0, 0); ok(s0.status === 'open' && s0.phase === 'reading' && s0.cycle === 0 && s0.secondsToNext === 90, '09:00:00 → 0사이클 뉴스 공개, 가격 반영까지 90초');
   ok(s0.prices[0] === STOCKS[0].price0, '첫 사이클 읽는 동안은 기준가');
-  s0 = st(9, 0, 29); ok(s0.phase === 'reading' && s0.prices[0] === STOCKS[0].price0, '09:00:29 → 뉴스 확인 중');
-  s0 = st(9, 0, 30); ok(s0.phase === 'result' && s0.prices[0] === a.cycles[0].prices[0] && s0.secondsToNext === 90, '09:00:30 → 가격 반영, 90초간 주가 확인/매매');
+  s0 = st(9, 1, 29); ok(s0.phase === 'reading' && s0.prices[0] === STOCKS[0].price0, '09:01:29 → 뉴스 분석 시간');
+  s0 = st(9, 1, 30); ok(s0.phase === 'result' && s0.prices[0] === a.cycles[0].prices[0] && s0.secondsToNext === 30, '09:01:30 → 가격 반영, 30초간 결과 확인');
+  s0 = st(9, 1, 59); ok(s0.phase === 'result' && s0.secondsToNext === 1, '09:01:59 → 결과 확인 시간');
   s0 = st(9, 2, 0); ok(s0.cycle === 1 && s0.phase === 'reading' && s0.prices[0] === a.cycles[0].prices[0], '09:02:00 → 다음 뉴스 공개');
   s0 = st(12, 21, 0); ok(s0.status === 'open' && s0.cycle === 100, `12:21 → 점심시간에도 장이 열려 있음 (사이클 ${s0.cycle})`);
   s0 = st(14, 41, 0); ok(s0.status === 'ended' && s0.cycle === 169, '14:41 → 세션 종료, 최종 가격 고정');
@@ -1949,7 +1950,7 @@ let view = 'main', filter = '전체', lastKey = '', curModal = null, seenApplied
 function renderTop(){
   const t = $('#topbar'); if (!t) return;
   const tot = totalAsset();
-  const ph = G.status === 'before' ? '세션 전' : G.status === 'break' ? `${G.dayNo}일차 장 마감` : G.status === 'ended' ? '전체 종료' : G.phase === 'reading' ? `📰 ${G.dayNo}일차 뉴스 읽는 중 (${G.dayCycle + 1}/${G.dayCycles})` : `✅ ${G.dayNo}일차 가격 반영 완료 (${G.dayCycle + 1}/${G.dayCycles})`;
+  const ph = G.status === 'before' ? '세션 전' : G.status === 'break' ? `${G.dayNo}일차 장 마감` : G.status === 'ended' ? '전체 종료' : G.phase === 'reading' ? `📰 ${G.dayNo}일차 뉴스 분석·매매 중 (${G.dayCycle + 1}/${G.dayCycles})` : `✅ ${G.dayNo}일차 주가 결과 확인 (${G.dayCycle + 1}/${G.dayCycles})`;
   t.innerHTML = `
     <button class="pill sq" data-go="main" title="홈">🏠</button>
     <div class="pill logo out">📈 주식시황 게임</div>
