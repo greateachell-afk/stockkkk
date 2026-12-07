@@ -642,7 +642,7 @@ function buildNewsPool() {
       const eu = RUMOR_UP_EVT[(i * 5 + k * 7) % RUMOR_UP_EVT.length], ed = RUMOR_DN_EVT[(i * 7 + k * 9 + 1) % RUMOR_DN_EVT.length];
       pool.push({ id: `R:${s.name}:U${k}`, cat: 'rumor', text: RUMOR_FRAME_UP[(i + k) % RUMOR_FRAME_UP.length](s.name, eu), type: 'stock', key: s.name, dir: 1, str: RUMOR_STR[k % 4], rel: 'rumor', mode: 'rumorUp', lag: 0 });
       pool.push({ id: `R:${s.name}:D${k}`, cat: 'rumor', text: RUMOR_FRAME_DN[(i + k + 2) % RUMOR_FRAME_DN.length](s.name, ed), type: 'stock', key: s.name, dir: -1, str: RUMOR_STR[(k + 1) % 4], rel: 'rumor', mode: 'rumorDown', lag: 0 });
-      pool.push({ id: `P:${s.name}:${k}`, cat: 'rumor', text: PUMP_TXT[k].replace('{n}', s.name), type: 'stock', key: s.name, dir: 1, str: PUMP_STR[k], rel: 'community', mode: 'pump', lag: 0 }); } });
+      if (k < PUMP_TXT.length) pool.push({ id: `P:${s.name}:${k}`, cat: 'rumor', text: PUMP_TXT[k].replace('{n}', s.name), type: 'stock', key: s.name, dir: 1, str: PUMP_STR[k], rel: 'community', mode: 'pump', lag: 0 }); } });
   // (4-2) 떡상/망함 대형 뉴스: 종목당 8개(떡상4+망함4). 실존 종목은 실적·수주 같은 일반 이슈만
   const BIG_REAL_UP = ['사상 최대 분기 실적 발표…시장 예상 크게 웃돌아', '초대형 수주 계약 체결…연간 매출 맞먹는 규모', '글로벌 선도 기업과 전략적 제휴 공식 발표…시장 판도 변화 예고', '주력 제품 세계 시장 점유율 1위 등극…실적 전망 대폭 상향'];
   const BIG_REAL_DN = ['어닝 쇼크…영업이익 시장 예상 대폭 하회', '주력 사업 실적 급감…올해 가이던스 대폭 하향', '핵심 고객사 이탈 현실화…향후 매출 급감 불가피', '대규모 구조조정 단행…영업손실 확대 공시'];
